@@ -1,14 +1,34 @@
 # my-rex-theme
 
-Warp-like zsh setup for the [Rex](https://www.superlogical.com/rex) terminal, all in one package.
+Warp-like zsh for the [Rex](https://www.superlogical.com/rex) terminal, written in plain zsh.
+It has no third-party plugins, no downloads and no extra binaries: everything is in `zsh/`
+and `rex/`, so you can read all of it.
 
-- **Prompt**: [starship](https://starship.rs), path + git branch/status, input on its own line
-- **Ghost-text suggestions**: [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions) (→ to accept)
-- **Syntax highlighting**: [zsh-syntax-highlighting](https://github.com/zsh-users/zsh-syntax-highlighting)
-- **History**: shared, deduped, Up/Down searches by what's already typed
-- **Completion**: arrow-key menu, case-insensitive
-- **fzf**: Ctrl-R history search, Ctrl-T file search
-- **Command line selection** (Rex keys + zsh widgets):
+| File | What it does |
+| --- | --- |
+| `zsh/prompt.zsh` | Prompt: path, git branch and status, `took 3s` for slow commands, `❯` on its own line (red after a failure) |
+| `zsh/tab.zsh` | Tab dropdown: highlighted list under the prompt, narrows as you type |
+| `zsh/suggest.zsh` | Ghost-text suggestions from history |
+| `zsh/highlight.zsh` | Syntax highlighting: commands, unknown commands, keywords, options, strings, variables, paths, comments |
+| `zsh/selection.zsh` | Select text on the command line |
+| `zsh/completion.zsh` | Completion settings (case-insensitive, files as fallback, colors) |
+| `rex/my-rex-theme.lua` | Rex keys for selection |
+
+## Keys
+
+**Tab dropdown**
+
+| Key | Action |
+| --- | --- |
+| Tab | Open the dropdown (with one candidate, insert it) |
+| Tab / ↓, Shift+Tab / ↑ | Move |
+| Typing / Backspace | Narrow / widen the list |
+| Enter / → | Insert the highlighted candidate |
+| Esc / Ctrl-G | Close |
+
+**Suggestions**: → or End accepts the whole suggestion, Opt+→ accepts the next word.
+
+**Selection**
 
 | Key | Action |
 | --- | --- |
@@ -17,34 +37,41 @@ Warp-like zsh setup for the [Rex](https://www.superlogical.com/rex) terminal, al
 | Shift+← / → | Extend the selection by a character |
 | Typing / Paste | Replace the selection |
 | Backspace / Delete | Delete the selection |
+| ← / → | Clear the selection, moving to its start / end |
 
-The selection keys apply only while zsh is in the foreground. In other programs, Cmd+A selects
-everything in the pane and Shift+Cmd+←/→ split the pane, as Rex does by default.
+The Cmd keys reach zsh only while zsh is in the foreground. In other programs Cmd+A selects
+the pane and Shift+Cmd+←/→ split it, as Rex does by default.
+
+**History**: ↑/↓ search history by what's typed, Ctrl-R searches incrementally.
 
 ## Install
 
 ```sh
-git clone --recursive https://github.com/gronxb/my-rex-theme ~/workspace/my-rex-theme
+git clone https://github.com/gronxb/my-rex-theme ~/workspace/my-rex-theme
 ~/workspace/my-rex-theme/install.sh
 ```
 
-`install.sh`:
-
-1. Fetches the bundled plugins (`plugins/`, git submodules).
-2. Installs `starship` and `fzf` with Homebrew if they're missing.
-3. Adds a `source .../zsh/rex-theme.zsh` block to `~/.zshrc` (backup at `~/.zshrc.bak.my-rex-theme`).
-4. Links `rex/my-rex-theme.lua` into `~/.config/rex/`, adds `require("my-rex-theme")` to `init.lua`, and reloads Rex.
-
-## Layout
-
-```
-zsh/rex-theme.zsh      shell config + selection widgets
-rex/my-rex-theme.lua   Rex key bindings
-starship.toml          prompt
-plugins/               zsh-autosuggestions, zsh-syntax-highlighting
-```
+`install.sh` adds a `source .../zsh/rex-theme.zsh` block to `~/.zshrc` (backup in
+`~/.zshrc.bak.my-rex-theme`), links `rex/my-rex-theme.lua` into `~/.config/rex/`, adds
+`require("my-rex-theme")` to `init.lua`, and reloads Rex.
 
 ## Customize
 
-- Word separators: `MY_REX_WORD_DELIMS=' -/'` before sourcing (default: space and `-`).
-- Selection color: `zle_highlight` in `zsh/rex-theme.zsh`.
+Set these before the `source` line:
+
+```zsh
+typeset -gA MY_REX_COLORS
+MY_REX_COLORS[command]='#98c379'   # path branch status dim ok err command unknown
+                                   # keyword option string variable selection menu
+MY_REX_WORD_DELIMS=' -/'           # word separators for Shift+Cmd+←/→ (default: space and -)
+MY_REX_TAB_ROWS=12                 # dropdown height (default 10)
+```
+
+## Safety
+
+- Highlighting never runs or globs what you type. It only looks names up in zsh's tables
+  and tests whether paths exist. Tab candidates come from zsh's own completion functions.
+- The prompt doesn't use `PROMPT_SUBST`, and it escapes git output, so a branch named like
+  `$(cmd)` can't run anything.
+- Rex's Lua writes three fixed escape sequences to the pane, and only when zsh is in the
+  foreground.
