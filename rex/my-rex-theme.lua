@@ -9,16 +9,39 @@ local function shell_in_foreground(block_id)
   return p.foreground.name == "zsh"
 end
 
+-- Ask the Rex app to perform one of its actions. Logs instead of raising, so
+-- a refused action doesn't stop the rest of a binding.
+local function client_action(name)
+  local ok, err = pcall(rex.client.queue, name)
+  if not ok then rex.log("my-rex-theme: " .. name .. ": " .. tostring(err)) end
+end
+
 -- Cmd+A: select the command being typed while zsh is in the foreground
 -- (zsh/selection.zsh binds ESC[97;9u); anywhere else, select the pane.
 rex.bind("cmd+a", function(ctx)
   if ctx.block_id and shell_in_foreground(ctx.block_id) then
     rex.block.call(TERMINAL, "write", { block_id = ctx.block_id, data = "\27[97;9u" })
   else
-    rex.client.perform{ action = "pane.select_all" }
+    client_action("pane.select_all")
   end
   return true
 end)
+
+-- Cmd+C / Cmd+X: while zsh is in the foreground it gets ESC[99;9u /
+-- ESC[120;9u, which copy or cut the command line selection
+-- (zsh/selection.zsh); zsh does nothing when the command line has no
+-- selection. Rex then copies its own pane selection (mouse) as usual.
+local function bind_clipboard(key, seq)
+  rex.bind(key, function(ctx)
+    if ctx.block_id and shell_in_foreground(ctx.block_id) then
+      rex.block.call(TERMINAL, "write", { block_id = ctx.block_id, data = seq })
+    end
+    client_action("pane.copy")
+    return true
+  end)
+end
+bind_clipboard("cmd+c", "\27[99;9u")
+bind_clipboard("cmd+x", "\27[120;9u")
 
 -- Shift+Cmd+Left/Right: hand them to the terminal instead of splitting panes.
 -- Rex sends them as ESC[1;4D / ESC[1;4C, which zsh/selection.zsh binds to

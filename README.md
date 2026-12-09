@@ -35,12 +35,17 @@ and `rex/`, so you can read all of it.
 | Cmd+A | Select the whole command being typed |
 | Shift+Cmd+← / → | Extend the selection by a word (words split on space and `-`) |
 | Shift+← / → | Extend the selection by a character |
+| Cmd+C | Copy the selection (it stays selected) |
+| Cmd+X | Cut the selection |
 | Typing / Paste | Replace the selection |
 | Backspace / Delete | Delete the selection |
+| Opt+Backspace, Ctrl-W / U / K | Delete only the selection (when there is one) |
 | ← / → | Clear the selection, moving to its start / end |
 
 Cmd+A selects the command only while zsh is in the foreground; in other programs it selects the
-pane. Shift+Cmd+←/→ no longer split panes (Cmd+D still does); Rex passes them to the terminal.
+pane. Cmd+C / Cmd+X still copy text you selected with the mouse; when the command line also has a
+selection, the command line selection wins. zsh copies with `pbcopy` (`wl-copy` or `xclip` on Linux).
+Shift+Cmd+←/→ no longer split panes (Cmd+D still does); Rex passes them to the terminal.
 
 **History**: ↑/↓ search history by what's typed, Ctrl-R searches incrementally.
 
