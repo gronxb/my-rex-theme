@@ -39,8 +39,8 @@ and `rex/`, so you can read all of it.
 | Backspace / Delete | Delete the selection |
 | ← / → | Clear the selection, moving to its start / end |
 
-The Cmd keys reach zsh only while zsh is in the foreground. In other programs Cmd+A selects
-the pane and Shift+Cmd+←/→ split it, as Rex does by default.
+Cmd+A selects the command only while zsh is in the foreground; in other programs it selects the
+pane. Shift+Cmd+←/→ no longer split panes (Cmd+D still does); Rex passes them to the terminal.
 
 **History**: ↑/↓ search history by what's typed, Ctrl-R searches incrementally.
 

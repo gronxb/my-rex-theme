@@ -1,9 +1,8 @@
 # ------------------------------------------------- Warp-like text selection
-# Rex (rex/my-rex-theme.lua) turns these keys into escape sequences while zsh
-# is in the foreground:
-#   Cmd+A              ESC[97;9u  select the whole command line
-#   Shift+Cmd+Left     ESC[1;10D  extend selection one word left
-#   Shift+Cmd+Right    ESC[1;10C  extend selection one word right
+# Keys (see rex/my-rex-theme.lua for the Rex side):
+#   Cmd+A              ESC[97;9u            select the whole command line
+#   Shift+Cmd+Left     ESC[1;4D (ESC[1;10D)  extend selection one word left
+#   Shift+Cmd+Right    ESC[1;4C (ESC[1;10C)  extend selection one word right
 # Shift+Left/Right (ESC[1;2D / ESC[1;2C) extend it one character.
 # Words are separated by space and '-'. Typing replaces the selection,
 # Backspace/Delete remove it, and any other key clears it.
@@ -90,7 +89,9 @@ zle -N backward-char my-rex-backward-char
 zle -N forward-char my-rex-forward-char
 
 bindkey '^[[97;9u' my-rex-select-all
-bindkey '^[[1;10D' my-rex-select-word-left
+bindkey '^[[1;4D'  my-rex-select-word-left    # Shift+Cmd+← as Rex sends it (also Shift+Opt+←)
+bindkey '^[[1;4C'  my-rex-select-word-right
+bindkey '^[[1;10D' my-rex-select-word-left    # Shift+Cmd+← in terminals that send Super
 bindkey '^[[1;10C' my-rex-select-word-right
 bindkey '^[[1;2D'  my-rex-select-char-left
 bindkey '^[[1;2C'  my-rex-select-char-right
