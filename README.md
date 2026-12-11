@@ -43,8 +43,9 @@ and `rex/`, so you can read all of it.
 | ← / → | Clear the selection, moving to its start / end |
 
 Cmd+A / Cmd+C / Cmd+X act on the command line only while zsh is in the foreground. In other
-programs (vim, tode, ...) Rex passes them on untouched. Cmd+C / Cmd+X still copy text you selected
-with the mouse; when the command line also has a selection, the mouse selection wins. zsh copies with `pbcopy` (`wl-copy` or `xclip` on Linux).
+programs (vim, tode, ...) Rex passes them on untouched. When the command line has no selection, Cmd+C copies
+what you selected with the mouse, as usual. (zsh keeps `~/.cache/my-rex-theme/region-<pid>` while
+the command line has a selection; that is how Rex knows.) zsh copies with `pbcopy` (`wl-copy` or `xclip` on Linux).
 Shift+Cmd+←/→ no longer split panes (Cmd+D still does); Rex passes them to the terminal.
 
 **History**: ↑/↓ search history by what's typed, Ctrl-R searches incrementally.

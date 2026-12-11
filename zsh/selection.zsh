@@ -100,6 +100,23 @@ my-rex-forward-char() {
   else _my_rex_suggest_accept || zle .forward-char; fi
 }
 
+# rex/my-rex-theme.lua takes Cmd+C / Cmd+X only while this file exists, so
+# with no command line selection Rex copies its own (mouse) selection.
+typeset -g _my_rex_region_flag="$HOME/.cache/my-rex-theme/region-$$"
+typeset -gi _my_rex_region_flagged=0
+_my_rex_region_flag_set() {
+  (( $1 == _my_rex_region_flagged )) && return
+  _my_rex_region_flagged=$1
+  if (( $1 )); then
+    mkdir -p "${_my_rex_region_flag:h}" && : >| "$_my_rex_region_flag"
+  else
+    rm -f "$_my_rex_region_flag"
+  fi
+}
+_my_rex_region_flag_clear() { _my_rex_region_flag_set 0 }
+autoload -Uz add-zsh-hook
+add-zsh-hook zshexit _my_rex_region_flag_clear
+
 # Any widget that isn't a selection widget clears the selection.
 _my_rex_selection_pre_redraw() {
   if (( _my_rex_keep_region )); then
@@ -107,6 +124,7 @@ _my_rex_selection_pre_redraw() {
   elif (( REGION_ACTIVE )); then
     REGION_ACTIVE=0
   fi
+  _my_rex_region_flag_set $REGION_ACTIVE
 }
 
 zle -N my-rex-select-all
